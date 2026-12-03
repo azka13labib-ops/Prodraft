@@ -176,6 +176,7 @@ export const BLUEPRINT_SCHEMA_BY_TYPE = {
 export const GenerateRequestSchema = z.object({
   builderType: z.enum(BUILDER_TYPES),
   wizardData: z.record(z.string(), z.unknown()),
+  customSystemPrompt: z.string().trim().optional(),
 });
 
 export type GenerateRequest = z.infer<typeof GenerateRequestSchema>;

@@ -6,7 +6,7 @@ const ModelsRequestSchema = z.object({
     .string()
     .trim()
     .min(1, "Router Base URL is required.")
-    .url("Please enter a valid URL (e.g. http://localhost:20128/v1)."),
+    .url("Please enter a valid URL (e.g. http://localhost:11434/v1)."),
   apiKey: z.string().trim().min(1, "API Key is required."),
 });
 

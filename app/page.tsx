@@ -156,6 +156,12 @@ export default function HomePage() {
     setGenerateError(null);
     setIsGenerating(true);
     try {
+      const { __customSystemPrompt, ...cleanWizardData } = session.wizardData;
+      const customSystemPrompt =
+        typeof __customSystemPrompt === "string"
+          ? __customSystemPrompt
+          : undefined;
+
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: {
@@ -164,7 +170,8 @@ export default function HomePage() {
         },
         body: JSON.stringify({
           builderType: session.builderType,
-          wizardData: session.wizardData,
+          wizardData: cleanWizardData,
+          customSystemPrompt,
         }),
       });
       const data = await res.json();
