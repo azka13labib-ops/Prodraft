@@ -23,6 +23,7 @@ import {
   Loader2,
   PenLine,
   Plus,
+  Printer,
   Settings,
   Trash2,
   Wand2,
@@ -302,6 +303,7 @@ export function PrdWorkspace({
   const [copiedMode, setCopiedMode] = useState<"markdown" | "agent" | null>(
     null
   );
+  const [copiedSprintIdx, setCopiedSprintIdx] = useState<number | null>(null);
   const [mobileTab, setMobileTab] = useState<"editor" | "preview">("editor");
 
   const builderConfig = BUILDERS[blueprint.builderType];
@@ -367,6 +369,23 @@ export function PrdWorkspace({
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+  }
+
+  async function handleCopySprint(sprint: AgentTaskSprint, idx: number) {
+    const promptText = [
+      `Implement ${sprint.phase} for "${blueprint.title}" (${blueprint.builderType}):`,
+      `Goal: ${sprint.goal}`,
+      "",
+      "Tasks:",
+      ...sprint.tasks.map((t) => `- [ ] ${t}`),
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(promptText);
+      setCopiedSprintIdx(idx);
+      setTimeout(() => setCopiedSprintIdx(null), 2000);
+    } catch {
+      // Ignore clipboard failure
+    }
   }
 
   async function handleRefine(sectionKey: string) {
@@ -642,6 +661,23 @@ export function PrdWorkspace({
                 />
                 <button
                   type="button"
+                  onClick={() => void handleCopySprint(sprint, sIdx)}
+                  className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 transition-colors hover:bg-slate-100"
+                >
+                  {copiedSprintIdx === sIdx ? (
+                    <>
+                      <Check className="h-3 w-3 text-emerald-700" />
+                      <span className="text-emerald-800">Tersalin</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" />
+                      <span>Copy Phase</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
                   onClick={() => {
                     const next = sprints.filter((_, i) => i !== sIdx);
                     onChange(setSectionValue(blueprint, sec.key, next));
@@ -723,9 +759,9 @@ export function PrdWorkspace({
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 lg:h-screen lg:overflow-hidden">
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 lg:h-screen lg:overflow-hidden print:h-auto print:overflow-visible print:bg-white">
       {/* Glass Top Action Bar */}
-      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-white/80 px-4 py-2.5 backdrop-blur-md sm:px-6">
+      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-white/80 px-4 py-2.5 backdrop-blur-md sm:px-6 print:hidden">
         <div className="flex min-w-0 items-center gap-2.5">
           <button
             type="button"
@@ -850,15 +886,25 @@ export function PrdWorkspace({
             <Download className="h-3.5 w-3.5 text-slate-600" />
             <span className="hidden sm:inline">Download .md</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => window.print()}
+            aria-label="Print atau Simpan PDF"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50"
+          >
+            <Printer className="h-3.5 w-3.5 text-slate-600" />
+            <span className="hidden md:inline">PDF</span>
+          </button>
         </div>
       </header>
 
       {/* Split-Screen Panels */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
+      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12 print:block">
         {/* Left Panel: Modular Editor */}
         <section
           aria-label="Editor Bagian Blueprint"
-          className={`border-slate-200 bg-slate-50 lg:col-span-5 lg:block lg:overflow-y-auto lg:border-r ${
+          className={`border-slate-200 bg-slate-50 lg:col-span-5 lg:block lg:overflow-y-auto lg:border-r print:hidden ${
             mobileTab === "editor" ? "block" : "hidden"
           }`}
         >
@@ -962,7 +1008,7 @@ export function PrdWorkspace({
         {/* Right Panel: Live Markdown & Mermaid Preview */}
         <section
           aria-label="Pratinjau Dokumen Blueprint"
-          className={`bg-white lg:col-span-7 lg:block lg:overflow-y-auto ${
+          className={`bg-white lg:col-span-7 lg:block lg:overflow-y-auto print:block print:overflow-visible ${
             mobileTab === "preview" ? "block" : "hidden"
           }`}
         >
