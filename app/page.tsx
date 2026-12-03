@@ -1,9 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BUILDERS } from "@/config/builders";
 import { BlueprintHub } from "@/components/BlueprintHub";
-import { WizardShell } from "@/components/WizardShell";
+import { StudioBuilder } from "@/components/StudioBuilder";
 import { PrdWorkspace } from "@/components/PrdWorkspace";
 import { SettingsModal } from "@/components/SettingsModal";
 import { HistoryDrawer } from "@/components/HistoryDrawer";
@@ -26,7 +25,7 @@ import type {
   BuilderType,
 } from "@/lib/schemas";
 
-type AppView = "hub" | "wizard" | "workspace";
+type AppView = "hub" | "builder" | "workspace";
 
 interface ActiveSession {
   view: AppView;
@@ -36,7 +35,7 @@ interface ActiveSession {
   historyId: string | null;
 }
 
-const SESSION_STORAGE_KEY = "specforge_active_session_v2";
+const SESSION_STORAGE_KEY = "specforge_active_session_v3";
 
 const DEFAULT_SESSION: ActiveSession = {
   view: "hub",
@@ -58,7 +57,7 @@ export default function HomePage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generateError, setGenerateError] = useState<string | null>(null);
 
-  // Hydrate settings, history, and active session on mount
+  // Hydrate settings, history, and workspace session on mount
   useEffect(() => {
     try {
       const rawSettings = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
@@ -86,28 +85,13 @@ export default function HomePage() {
       const rawSession = window.localStorage.getItem(SESSION_STORAGE_KEY);
       if (rawSession) {
         const parsedSession = JSON.parse(rawSession) as Partial<ActiveSession>;
-        if (
-          parsedSession.view === "workspace" &&
-          parsedSession.blueprint
-        ) {
+        if (parsedSession.view === "workspace" && parsedSession.blueprint) {
           setSession({
             view: "workspace",
             builderType: parsedSession.blueprint.builderType,
             wizardData: parsedSession.wizardData ?? {},
             blueprint: parsedSession.blueprint,
             historyId: parsedSession.historyId ?? null,
-          });
-        } else if (
-          parsedSession.view === "wizard" &&
-          parsedSession.builderType &&
-          parsedSession.builderType in BUILDERS
-        ) {
-          setSession({
-            view: "wizard",
-            builderType: parsedSession.builderType,
-            wizardData: parsedSession.wizardData ?? {},
-            blueprint: null,
-            historyId: null,
           });
         }
       }
@@ -144,7 +128,7 @@ export default function HomePage() {
   const handleSelectBuilder = useCallback((builderType: BuilderType) => {
     setGenerateError(null);
     setSession({
-      view: "wizard",
+      view: "builder",
       builderType,
       wizardData: {},
       blueprint: null,
@@ -271,7 +255,7 @@ export default function HomePage() {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="flex items-center gap-2 text-xs font-medium text-slate-700">
-          <div className="h-4 w-4 rounded-full border-2 border-slate-300 border-t-blue-600 animate-spin" />
+          <div className="h-4 w-4 rounded-full border-2 border-slate-300 border-t-[#5651ec] animate-spin" />
           <span>Memuat workspace...</span>
         </div>
       </div>
@@ -292,9 +276,9 @@ export default function HomePage() {
           }
           onOpenSettings={() => setIsSettingsOpen(true)}
         />
-      ) : session.view === "wizard" ? (
-        <WizardShell
-          config={BUILDERS[session.builderType]}
+      ) : session.view === "builder" ? (
+        <StudioBuilder
+          builderType={session.builderType}
           wizardData={session.wizardData}
           onWizardDataChange={(wizardData) =>
             setSession((prev) => ({ ...prev, wizardData }))
@@ -304,7 +288,7 @@ export default function HomePage() {
             setSettings((prev) => ({ ...prev, modelSmart }))
           }
           onOpenSettings={() => setIsSettingsOpen(true)}
-          onExit={() => {
+          onBack={() => {
             setGenerateError(null);
             setSession(DEFAULT_SESSION);
           }}
