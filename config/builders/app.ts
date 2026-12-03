@@ -4,11 +4,11 @@ export const APP_BUILDER_CONFIG: BuilderConfig = {
   type: "app_prd",
   codeTag: "+ CAD_DRAFT // APP_PRD.01",
   name: "Mobile App PRD Builder",
-  shortName: "App PRD",
-  tagline: "Android, iOS & Cross-Platform Mobile Spec",
+  shortName: "Mobile App",
+  tagline: "IOS & ANDROID APP PRD BUILDER",
   description:
-    "Rancang spesifikasi aplikasi mobile lengkap dengan arsitektur offline-first, skema data, monetisasi IAP/Ads, dan kepatuhan GDPR.",
-  ctaLabel: "Mulai App PRD Sekarang →",
+    "Dari ide jadi PRD lengkap, spec fitur, database, dan task yang siap dipakai AI coding agent (iOS & Android).",
+  ctaLabel: "Mulai App PRD Sekarang",
   accent: "indigo",
   icon: "Smartphone",
   steps: [

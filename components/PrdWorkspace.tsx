@@ -1008,44 +1008,46 @@ export function PrdWorkspace({
         {/* Right Panel: Live Markdown & Mermaid Preview */}
         <section
           aria-label="Pratinjau Dokumen Blueprint"
-          className={`bg-white lg:col-span-7 lg:block lg:overflow-y-auto print:block print:overflow-visible ${
+          className={`bg-slate-100/70 lg:col-span-7 lg:block lg:overflow-y-auto print:block print:overflow-visible print:bg-white ${
             mobileTab === "preview" ? "block" : "hidden"
           }`}
         >
-          <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8 sm:py-8">
-            <div className="mb-5 flex items-center justify-between border-b border-slate-200 pb-3">
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Pratinjau Dokumen Langsung
-              </span>
-              <span className="text-xs font-medium text-slate-600">
-                {compiledMarkdown.split(/\s+/).filter(Boolean).length} kata
-              </span>
-            </div>
+          <div className="mx-auto max-w-3xl p-4 sm:p-6 lg:p-8 print:p-0">
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-8 print:border-none print:p-0 print:shadow-none">
+              <div className="mb-5 flex items-center justify-between border-b border-slate-200 pb-3">
+                <span className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                  Pratinjau Dokumen Langsung
+                </span>
+                <span className="text-xs font-semibold text-slate-600">
+                  {compiledMarkdown.split(/\s+/).filter(Boolean).length} kata
+                </span>
+              </div>
 
-            <div className="prd-markdown">
-              <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                components={{
-                  code({
-                    className,
-                    children,
-                    ...props
-                  }: ComponentPropsWithoutRef<"code">) {
-                    const match = /language-(\w+)/.exec(className || "");
-                    if (match?.[1] === "mermaid") {
-                      const chart = extractTextContent(children).trim();
-                      return <MermaidDiagram chart={chart} className="my-4" />;
-                    }
-                    return (
-                      <code className={className} {...props}>
-                        {children}
-                      </code>
-                    );
-                  },
-                }}
-              >
-                {compiledMarkdown}
-              </ReactMarkdown>
+              <div className="prd-markdown">
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  components={{
+                    code({
+                      className,
+                      children,
+                      ...props
+                    }: ComponentPropsWithoutRef<"code">) {
+                      const match = /language-(\w+)/.exec(className || "");
+                      if (match?.[1] === "mermaid") {
+                        const chart = extractTextContent(children).trim();
+                        return <MermaidDiagram chart={chart} className="my-4" />;
+                      }
+                      return (
+                        <code className={className} {...props}>
+                          {children}
+                        </code>
+                      );
+                    },
+                  }}
+                >
+                  {compiledMarkdown}
+                </ReactMarkdown>
+              </div>
             </div>
           </div>
         </section>

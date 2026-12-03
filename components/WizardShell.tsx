@@ -6,9 +6,13 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  ChevronDown,
+  ChevronRight,
   Cpu,
+  FileText,
   Link2,
   Loader2,
+  RotateCcw,
   Settings,
   Wand2,
   X,
@@ -20,6 +24,10 @@ import {
   type WizardStepConfig,
 } from "@/config/builders";
 import { BuilderIcon } from "@/components/BuilderIcon";
+import {
+  getBuilderGeneratePrompt,
+  resolveWizardMeta,
+} from "@/lib/prompts";
 import {
   DEFAULT_MODEL_SMART,
   buildRouterHeaders,
@@ -102,6 +110,17 @@ export function WizardShell({
   const [isFetchingRef, setIsFetchingRef] = useState(false);
   const [refFetchError, setRefFetchError] = useState<string | null>(null);
   const [generatingStage, setGeneratingStage] = useState(0);
+  const [showSystemPrompt, setShowSystemPrompt] = useState(false);
+
+  const defaultSystemPrompt = useMemo(() => {
+    const { language, agentMode } = resolveWizardMeta(wizardData);
+    return getBuilderGeneratePrompt(config.type, language, agentMode);
+  }, [config.type, wizardData]);
+
+  const activeSystemPrompt =
+    typeof wizardData.__customSystemPrompt === "string"
+      ? wizardData.__customSystemPrompt
+      : defaultSystemPrompt;
 
   useEffect(() => {
     if (!isGenerating) {
@@ -418,7 +437,11 @@ export function WizardShell({
             <div className="h-px flex-1 bg-slate-200" />
           </div>
         )}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div
+          className={`grid grid-cols-1 gap-3 ${
+            items.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"
+          }`}
+        >
           {items.map((opt) => {
             const selected = multi
               ? Array.isArray(wizardData[stepId]) &&
@@ -750,6 +773,63 @@ export function WizardShell({
                 );
               })}
             </div>
+
+            {/* System Prompt Transparency & Customizer */}
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <button
+                type="button"
+                onClick={() => setShowSystemPrompt((prev) => !prev)}
+                aria-expanded={showSystemPrompt}
+                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-50"
+              >
+                <div className="flex items-center gap-2">
+                  <FileText className="h-4 w-4 text-indigo-600" />
+                  <div>
+                    <div className="text-xs font-semibold text-slate-900">
+                      System Prompt AI ({config.shortName})
+                    </div>
+                    <div className="text-[11px] text-slate-600">
+                      Instruksi arsitektur yang dikirim ke model AI (bisa dilihat atau disesuaikan)
+                    </div>
+                  </div>
+                </div>
+                {showSystemPrompt ? (
+                  <ChevronDown className="h-4 w-4 shrink-0 text-slate-600" />
+                ) : (
+                  <ChevronRight className="h-4 w-4 shrink-0 text-slate-600" />
+                )}
+              </button>
+
+              {showSystemPrompt && (
+                <div className="space-y-2.5 border-t border-slate-200 bg-slate-50/70 p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-medium text-slate-600">
+                      {typeof wizardData.__customSystemPrompt === "string"
+                        ? "Status: Disesuaikan manual"
+                        : "Status: System Prompt bawaan"}
+                    </span>
+                    {typeof wizardData.__customSystemPrompt === "string" && (
+                      <button
+                        type="button"
+                        onClick={() => setField("__customSystemPrompt", undefined)}
+                        className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
+                      >
+                        <RotateCcw className="h-3 w-3" />
+                        <span>Reset ke Default</span>
+                      </button>
+                    )}
+                  </div>
+                  <textarea
+                    rows={10}
+                    value={activeSystemPrompt}
+                    onChange={(e) =>
+                      setField("__customSystemPrompt", e.target.value)
+                    }
+                    className="w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-mono text-xs leading-relaxed text-slate-800"
+                  />
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>
@@ -819,7 +899,7 @@ export function WizardShell({
 
         {/* Horizontal Numbered Stepper */}
         <div className="border-t border-slate-200 bg-white/60 px-4 py-2 sm:px-6">
-          <div className="mx-auto flex max-w-5xl items-center gap-1.5 overflow-x-auto pb-0.5">
+          <div className="mx-auto flex max-w-5xl items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {config.steps.map((s, idx) => {
               const isCurrent = idx === stepIndex;
               const isCompleted = idx < stepIndex;

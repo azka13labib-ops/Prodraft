@@ -226,7 +226,7 @@ export function SettingsModal({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-blue-700">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700">
               <Server className="h-4 w-4" />
             </div>
             <div>
@@ -252,6 +252,12 @@ export function SettingsModal({
         </div>
 
         {/* Body */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSave();
+          }}
+        >
         <div className="space-y-4 px-5 py-5">
           <div>
             <label
@@ -400,14 +406,14 @@ export function SettingsModal({
               Batal
             </button>
             <button
-              type="button"
-              onClick={handleSave}
-              className="min-h-[40px] rounded-lg bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
+              type="submit"
+              className="min-h-[40px] rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-indigo-700"
             >
               Simpan Pengaturan
             </button>
           </div>
         </div>
+        </form>
       </div>
     </div>
   );

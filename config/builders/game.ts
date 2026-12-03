@@ -3,12 +3,12 @@ import type { BuilderConfig } from "./types";
 export const GAME_BUILDER_CONFIG: BuilderConfig = {
   type: "game_gdd",
   codeTag: "+ CAD_DRAFT // GAME_GDD.01",
-  name: "Game GDD Builder",
-  shortName: "Game GDD",
-  tagline: "2D & Casual Game Design Document",
+  name: "Mobile Game GDD Builder",
+  shortName: "Mobile Game",
+  tagline: "2D & CASUAL GAME GDD BUILDER",
   description:
-    "Susun GDD siap eksekusi AI coding agent lengkap dengan core gameplay loop, katalog aset sprite/UI, desain audio, dan ekonomi game.",
-  ctaLabel: "Mulai Game GDD Sekarang →",
+    "Dari ide game menjadi GDD lengkap dengan katalog asset, sound design, dan task sprint siap AI agent.",
+  ctaLabel: "Mulai Game GDD Sekarang",
   accent: "blue",
   icon: "Gamepad2",
   steps: [

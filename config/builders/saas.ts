@@ -4,13 +4,13 @@ export const SAAS_BUILDER_CONFIG: BuilderConfig = {
   type: "saas_prd",
   codeTag: "+ CAD_DRAFT // SAAS_PRD.01",
   name: "Web App / SaaS PRD Builder",
-  shortName: "SaaS PRD",
-  tagline: "Multi-Tenant SaaS, RBAC & Billing Architecture",
+  shortName: "Web App",
+  tagline: "SAAS & FULL-STACK PLATFORM PRD",
   description:
-    "Arsitektur SaaS full-stack dengan isolasi multi-tenant, matriks RBAC, webhook billing, serta spesifikasi endpoint API & analitik.",
-  ctaLabel: "Mulai SaaS PRD Sekarang →",
+    "SaaS platform, dashboard analitik, arsitektur database multi-tenant, RBAC, dan integrasi billing.",
+  ctaLabel: "Mulai Web App PRD Sekarang",
   accent: "cyan",
-  icon: "Layers",
+  icon: "LayoutDashboard",
   steps: [
     {
       id: "saasType",

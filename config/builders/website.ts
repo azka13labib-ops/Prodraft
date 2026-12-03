@@ -4,11 +4,11 @@ export const WEBSITE_BUILDER_CONFIG: BuilderConfig = {
   type: "web_prd",
   codeTag: "+ CAD_DRAFT // WEB_PRD.01",
   name: "Website PRD Builder",
-  shortName: "Website PRD",
-  tagline: "Landing Page, Company Profile & Conversion Site",
+  shortName: "Website",
+  tagline: "LANDING PAGE & PORTOFOLIO PRD",
   description:
-    "Rancang spesifikasi website dengan wireframe copywriting per section, strategi SEO + JSON-LD, arsitektur Tailwind, dan konversi.",
-  ctaLabel: "Mulai Website PRD Sekarang →",
+    "Dari ide website jadi copywriting wireframe, strategi SEO, dan struktur kode Tailwind siap pakai.",
+  ctaLabel: "Mulai Website PRD Sekarang",
   accent: "purple",
   icon: "Globe",
   steps: [
