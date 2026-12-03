@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   ArrowLeft,
@@ -25,7 +25,32 @@ import {
   buildRouterHeaders,
   type RouterSettings,
 } from "@/lib/settings";
-import type { FetchReferenceResponse } from "@/lib/schemas";
+import type { BuilderType, FetchReferenceResponse } from "@/lib/schemas";
+
+const SAMPLE_IDEAS: Record<BuilderType, { projectName: string; idea: string }> = {
+  app_prd: {
+    projectName: "KasirSaku AI",
+    idea: "Aplikasi kasir mobile offline-first untuk UMKM kuliner & warung kopi. Mendukung scan struk belanja bahan baku, pencatatan transaksi harian tanpa internet, sinkronisasi otomatis saat online, serta laporan laba rugi mingguan via WhatsApp.",
+  },
+  game_gdd: {
+    projectName: "HexaMerge 2048",
+    idea: "Game puzzle 2D berbasis grid heksagonal di mana pemain menggabungkan ubin bernomor sama dengan twist kombo berantai, power-up bom baris, mode harian tanpa akhir, dan skor tertinggi lokal.",
+  },
+  web_prd: {
+    projectName: "KilatStudio",
+    idea: "Landing page agensi desain & pengembangan web B2B yang menargetkan founder startup. Fokus pada konversi booking konsultasi gratis 15 menit, menampilkan studi kasus terukur, paket harga transparan, dan SEO teknis.",
+  },
+  saas_prd: {
+    projectName: "InvoicePulse",
+    idea: "Platform SaaS penagihan dan pengingat faktur otomatis untuk agensi & freelancer. Mendukung multi-workspace tim, manajemen klien, pembuatan link pembayaran otomatis, dan pelacakan status pembayaran real-time.",
+  },
+};
+
+const GENERATING_STAGES = [
+  "Menganalisis keputusan arsitektur & batasan teknis...",
+  "Merancang skema data & diagram alur Mermaid...",
+  "Menyusun task sprint siap eksekusi AI coding agent...",
+];
 
 export interface ReferenceStepValue {
   url: string;
@@ -76,6 +101,20 @@ export function WizardShell({
 
   const [isFetchingRef, setIsFetchingRef] = useState(false);
   const [refFetchError, setRefFetchError] = useState<string | null>(null);
+  const [generatingStage, setGeneratingStage] = useState(0);
+
+  useEffect(() => {
+    if (!isGenerating) {
+      setGeneratingStage(0);
+      return;
+    }
+    const timer = setInterval(() => {
+      setGeneratingStage((prev) =>
+        prev < GENERATING_STAGES.length - 1 ? prev + 1 : prev
+      );
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [isGenerating]);
 
   const theme = ACCENT_THEMES[config.accent];
   const currentStep = config.steps[stepIndex];
@@ -569,6 +608,26 @@ export function WizardShell({
             </div>
 
             <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                <span className="text-xs font-semibold text-slate-700">
+                  Detail Produk
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const sample = SAMPLE_IDEAS[config.type];
+                    setField(step.id, {
+                      ...getRefValue(step.id),
+                      projectName: sample.projectName,
+                      idea: sample.idea,
+                    });
+                  }}
+                  className="inline-flex min-h-[32px] items-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-100"
+                >
+                  <Wand2 className="h-3 w-3 text-blue-700" />
+                  <span>Isi Contoh Instan</span>
+                </button>
+              </div>
               <div>
                 <label
                   htmlFor="ref-name-input"
@@ -617,7 +676,26 @@ export function WizardShell({
         )}
 
         {step.type === "review" && (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="space-y-4">
+            {isGenerating && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3.5 text-xs text-blue-950"
+              >
+                <Loader2 className="h-4 w-4 shrink-0 animate-spin text-blue-700" />
+                <div className="space-y-0.5">
+                  <div className="font-semibold">
+                    Menyusun Blueprint ({generatingStage + 1}/
+                    {GENERATING_STAGES.length})
+                  </div>
+                  <div className="text-blue-900">
+                    {GENERATING_STAGES[generatingStage]}
+                  </div>
+                </div>
+              </div>
+            )}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {config.steps
               .filter((s) => s.type !== "review")
               .map((s, idx) => {
@@ -671,6 +749,7 @@ export function WizardShell({
                   </div>
                 );
               })}
+            </div>
           </div>
         )}
       </div>
