@@ -121,10 +121,7 @@ export function StudioBuilder({
   const [isPromptModalOpen, setIsPromptModalOpen] = useState(false);
 
   useEffect(() => {
-    if (!isGenerating) {
-      setGeneratingStage(0);
-      return;
-    }
+    if (!isGenerating) return;
     const timer = setInterval(() => {
       setGeneratingStage((prev) =>
         prev < GENERATING_STAGES.length - 1 ? prev + 1 : prev
@@ -318,6 +315,7 @@ export function StudioBuilder({
       return;
     }
     setValidationError(null);
+    setGeneratingStage(0);
     void onGenerate();
   }
 

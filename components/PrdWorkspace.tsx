@@ -20,6 +20,7 @@ import {
   Cpu,
   Download,
   Eye,
+  FolderArchive,
   Loader2,
   PenLine,
   Plus,
@@ -32,8 +33,11 @@ import { ACCENT_THEMES, BUILDERS } from "@/config/builders";
 import { BuilderIcon } from "@/components/BuilderIcon";
 import { MermaidDiagram } from "@/components/MermaidDiagram";
 import {
+  compileAgentsMd,
   compileBlueprintForAgent,
   compileBlueprintToMarkdown,
+  compileTasksMarkdown,
+  stripMermaidFences,
 } from "@/lib/markdown";
 import { DEFAULT_MODEL_SMART, type RouterSettings } from "@/lib/settings";
 import type {
@@ -365,6 +369,32 @@ export function PrdWorkspace({
     const link = document.createElement("a");
     link.href = url;
     link.download = `${slugifyTitle(blueprint.title)}.md`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
+  async function handleDownloadZip() {
+    const { default: JSZip } = await import("jszip");
+    const zip = new JSZip();
+    const mainDocName =
+      blueprint.builderType === "game_gdd" ? "GDD.md" : "PRD.md";
+
+    zip.file(mainDocName, compiledMarkdown);
+    zip.file("TASKS.md", compileTasksMarkdown(blueprint));
+    zip.file("AGENTS.md", compileAgentsMd(blueprint));
+
+    const cleanMermaid = stripMermaidFences(blueprint.architectureMermaid);
+    if (cleanMermaid) {
+      zip.file("architecture.mmd", cleanMermaid);
+    }
+
+    const blob = await zip.generateAsync({ type: "blob" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${slugifyTitle(blueprint.title)}-blueprint.zip`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -885,6 +915,16 @@ export function PrdWorkspace({
           >
             <Download className="h-3.5 w-3.5 text-slate-600" />
             <span className="hidden sm:inline">Download .md</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleDownloadZip()}
+            title="Download bundel ZIP (PRD.md, TASKS.md, AGENTS.md, architecture.mmd)"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50"
+          >
+            <FolderArchive className="h-3.5 w-3.5 text-slate-600" />
+            <span className="hidden sm:inline">Export .zip</span>
           </button>
 
           <button

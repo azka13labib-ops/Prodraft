@@ -4,7 +4,7 @@ import type {
   CoreFeature,
 } from "@/lib/schemas";
 
-function stripMermaidFences(raw: string): string {
+export function stripMermaidFences(raw: string): string {
   return raw
     .trim()
     .replace(/^```(?:mermaid)?\s*\r?\n?/i, "")
@@ -131,4 +131,40 @@ export function compileBlueprintForAgent(doc: BlueprintDocument): string {
     `---`,
     markdown,
   ].join("\n\n");
+}
+
+export function compileTasksMarkdown(doc: BlueprintDocument): string {
+  return [
+    `# ${doc.title} — Implementation Tasks`,
+    `> Builder: \`${doc.builderType}\` | Mode: ${doc.agentMode} | Language: ${doc.language}`,
+    "",
+    formatSprints(doc.agentTaskSprints),
+  ].join("\n\n");
+}
+
+export function compileAgentsMd(doc: BlueprintDocument): string {
+  const mainDocName = doc.builderType === "game_gdd" ? "GDD.md" : "PRD.md";
+  const constraints =
+    doc.edgeCasesAndConstraints.length > 0
+      ? doc.edgeCasesAndConstraints.map((c) => `- ${c}`).join("\n")
+      : "- Follow standard production error handling and input validation.";
+
+  return `# AGENTS.md — ${doc.title}
+
+## Project Overview
+${doc.overview}
+
+## Source Documents
+- Read \`${mainDocName}\` for full product & architecture specifications.
+- Follow \`TASKS.md\` phase-by-phase and check off each \`- [ ]\` item as you complete and verify it.
+- Refer to \`architecture.mmd\` for the system/user flow diagram.
+
+## Engineering Rules & Constraints
+${constraints}
+
+## Execution Workflow
+1. Complete each sprint phase in \`TASKS.md\` in order.
+2. Verify TypeScript types, build, and edge cases after each phase.
+3. Keep changes clean, modular, and aligned with \`${mainDocName}\`.
+`;
 }

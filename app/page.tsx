@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { BlueprintHub } from "@/components/BlueprintHub";
 import { StudioBuilder } from "@/components/StudioBuilder";
 import { PrdWorkspace } from "@/components/PrdWorkspace";
@@ -45,76 +45,92 @@ const DEFAULT_SESSION: ActiveSession = {
   historyId: null,
 };
 
+const emptySubscribe = () => () => {};
+
+function readInitialSettings(): RouterSettings {
+  try {
+    const rawSettings = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
+    if (!rawSettings) return DEFAULT_ROUTER_SETTINGS;
+    const parsed = JSON.parse(rawSettings) as Partial<RouterSettings>;
+    return {
+      baseURL: typeof parsed.baseURL === "string" ? parsed.baseURL : "",
+      apiKey: typeof parsed.apiKey === "string" ? parsed.apiKey : "",
+      modelFast:
+        typeof parsed.modelFast === "string" && parsed.modelFast.trim()
+          ? parsed.modelFast
+          : DEFAULT_ROUTER_SETTINGS.modelFast,
+      modelSmart:
+        typeof parsed.modelSmart === "string" && parsed.modelSmart.trim()
+          ? parsed.modelSmart
+          : DEFAULT_ROUTER_SETTINGS.modelSmart,
+      cachedModels: Array.isArray(parsed.cachedModels)
+        ? parsed.cachedModels.filter((m): m is string => typeof m === "string")
+        : [],
+    };
+  } catch {
+    return DEFAULT_ROUTER_SETTINGS;
+  }
+}
+
+function readInitialSession(): ActiveSession {
+  try {
+    const rawSession = window.localStorage.getItem(SESSION_STORAGE_KEY);
+    if (!rawSession) return DEFAULT_SESSION;
+    const parsedSession = JSON.parse(rawSession) as Partial<ActiveSession>;
+    if (parsedSession.view === "workspace" && parsedSession.blueprint) {
+      return {
+        view: "workspace",
+        builderType: parsedSession.blueprint.builderType,
+        wizardData: parsedSession.wizardData ?? {},
+        blueprint: parsedSession.blueprint,
+        historyId: parsedSession.historyId ?? null,
+      };
+    }
+    return DEFAULT_SESSION;
+  } catch {
+    return DEFAULT_SESSION;
+  }
+}
+
 export default function HomePage() {
-  const [session, setSession] = useState<ActiveSession>(DEFAULT_SESSION);
-  const [settings, setSettings] = useState<RouterSettings>(
-    DEFAULT_ROUTER_SETTINGS
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
   );
-  const [history, setHistory] = useState<BlueprintHistoryItem[]>([]);
+
+  if (!isClient) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="flex items-center gap-2 text-xs font-medium text-slate-700">
+          <div className="h-4 w-4 rounded-full border-2 border-slate-300 border-t-[#5651ec] animate-spin" />
+          <span>Memuat workspace...</span>
+        </div>
+      </div>
+    );
+  }
+
+  return <HomePageClient />;
+}
+
+function HomePageClient() {
+  const [session, setSession] = useState<ActiveSession>(readInitialSession);
+  const [settings, setSettings] = useState<RouterSettings>(readInitialSettings);
+  const [history, setHistory] = useState<BlueprintHistoryItem[]>(loadHistory);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
-  const [isHydrated, setIsHydrated] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generateError, setGenerateError] = useState<string | null>(null);
 
-  // Hydrate settings, history, and workspace session on mount
   useEffect(() => {
-    try {
-      const rawSettings = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
-      if (rawSettings) {
-        const parsed = JSON.parse(rawSettings) as Partial<RouterSettings>;
-        setSettings({
-          baseURL: typeof parsed.baseURL === "string" ? parsed.baseURL : "",
-          apiKey: typeof parsed.apiKey === "string" ? parsed.apiKey : "",
-          modelFast:
-            typeof parsed.modelFast === "string" && parsed.modelFast.trim()
-              ? parsed.modelFast
-              : DEFAULT_ROUTER_SETTINGS.modelFast,
-          modelSmart:
-            typeof parsed.modelSmart === "string" && parsed.modelSmart.trim()
-              ? parsed.modelSmart
-              : DEFAULT_ROUTER_SETTINGS.modelSmart,
-          cachedModels: Array.isArray(parsed.cachedModels)
-            ? parsed.cachedModels.filter((m): m is string => typeof m === "string")
-            : [],
-        });
-      }
-
-      setHistory(loadHistory());
-
-      const rawSession = window.localStorage.getItem(SESSION_STORAGE_KEY);
-      if (rawSession) {
-        const parsedSession = JSON.parse(rawSession) as Partial<ActiveSession>;
-        if (parsedSession.view === "workspace" && parsedSession.blueprint) {
-          setSession({
-            view: "workspace",
-            builderType: parsedSession.blueprint.builderType,
-            wizardData: parsedSession.wizardData ?? {},
-            blueprint: parsedSession.blueprint,
-            historyId: parsedSession.historyId ?? null,
-          });
-        }
-      }
-    } catch {
-      // Ignore corrupt localStorage data
-    } finally {
-      setIsHydrated(true);
-    }
-  }, []);
-
-  // Persist active session
-  useEffect(() => {
-    if (!isHydrated) return;
     try {
       window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
     } catch {
       // Ignore quota errors
     }
-  }, [session, isHydrated]);
+  }, [session]);
 
-  // Persist router settings
   useEffect(() => {
-    if (!isHydrated) return;
     try {
       window.localStorage.setItem(
         SETTINGS_STORAGE_KEY,
@@ -123,7 +139,7 @@ export default function HomePage() {
     } catch {
       // Ignore quota errors
     }
-  }, [settings, isHydrated]);
+  }, [settings]);
 
   const handleSelectBuilder = useCallback((builderType: BuilderType) => {
     setGenerateError(null);
@@ -250,17 +266,6 @@ export default function HomePage() {
     },
     [session.blueprint, settings, handleBlueprintChange]
   );
-
-  if (!isHydrated) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="flex items-center gap-2 text-xs font-medium text-slate-700">
-          <div className="h-4 w-4 rounded-full border-2 border-slate-300 border-t-[#5651ec] animate-spin" />
-          <span>Memuat workspace...</span>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <>

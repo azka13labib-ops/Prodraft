@@ -47,12 +47,6 @@ function ModelSelector({
   const isCustom = !hasModels || (Boolean(value) && !models.includes(value));
   const [customMode, setCustomMode] = useState(isCustom);
 
-  useEffect(() => {
-    if (hasModels && value && models.includes(value)) {
-      setCustomMode(false);
-    }
-  }, [hasModels, value, models]);
-
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between gap-2">
@@ -119,6 +113,21 @@ export function SettingsModal({
   settings,
   onSave,
 }: SettingsModalProps) {
+  if (!isOpen) return null;
+  return (
+    <SettingsModalInner
+      onClose={onClose}
+      settings={settings}
+      onSave={onSave}
+    />
+  );
+}
+
+function SettingsModalInner({
+  onClose,
+  settings,
+  onSave,
+}: Omit<SettingsModalProps, "isOpen">) {
   const [draft, setDraft] = useState<RouterSettings>(settings);
   const [showKey, setShowKey] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
@@ -128,14 +137,6 @@ export function SettingsModal({
   } | null>(null);
 
   useEffect(() => {
-    if (isOpen) {
-      setDraft(settings);
-      setTestStatus(null);
-    }
-  }, [isOpen, settings]);
-
-  useEffect(() => {
-    if (!isOpen) return;
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
         onClose();
@@ -143,9 +144,7 @@ export function SettingsModal({
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
+  }, [onClose]);
 
   async function handleFetchModels() {
     setTestStatus(null);
