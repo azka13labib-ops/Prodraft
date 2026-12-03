@@ -94,10 +94,12 @@ ${depthInstruction}
 
 [FORMAT & KUALITAS OUTPUT]
 - Hindari jargon pemasaran kosong dan klaim tanpa bukti. Setiap kalimat harus konkret dan dapat langsung diterjemahkan menjadi kode.
+- Jika ada parameter konfigurasi yang dibiarkan kosong/otomatis, pilih opsi arsitektur paling pragmatis untuk kasus tersebut dan jelaskan singkat alasannya di \`overview\`.
+- Cantumkan dengan tegas batasan ruang lingkup (**Non-Goals / Out of Scope MVP**) di bagian \`overview\` atau \`edgeCasesAndConstraints\` agar AI coding agent tidak melakukan over-engineering.
 - Isi metadata JSON secara tepat: \`builderType\` = "${builderType}", \`language\` = "${language}", \`agentMode\` = "${agentMode}".
 - Untuk \`architectureMermaid\`: tulis HANYA sintaks Mermaid \`flowchart TD\` atau \`erDiagram\` yang valid TANPA pagar markdown (\`\`\`). Gunakan ID node alfanumerik sederhana dan tanda kutip ganda ("...") untuk label yang berisi spasi atau tanda baca.
 - Untuk \`edgeCasesAndConstraints\`: daftar konkret failure mode, rate limit, batasan platform, dan keamanan.
-- Untuk \`agentTaskSprints\`: susun fase implementasi berurutan (misal Fase 1: Setup & Skema Data, Fase 2: Logika Inti & API, Fase 3: Antarmuka & Validasi) dengan task checklist yang spesifik dan dapat diverifikasi.`;
+- Untuk \`agentTaskSprints\`: susun fase implementasi berurutan (misal Fase 1: Setup & Skema Data, Fase 2: Logika Inti & API, Fase 3: Antarmuka & Validasi). Setiap task wajib menyebut target modul/file dan cara verifikasinya (misal unit test, typecheck, atau smoke test).`;
 }
 
 export const SYSTEM_PROMPTS = {
